@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: tasks
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U user -d tasks" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - app_network
+
+  app:
+    build: .
+    container_name: go_app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TASKS_ENV: "tasks"
+      TASKS_DATABASE_HOST: db
+      TASKS_DATABASE_PORT: 5432
+      TASKS_DATABASE_USER: user
+      TASKS_DATABASE_PASSWORD: password
+      TASKS_DATABASE_NAME: tasks
+      TASKS_REDIS_ADDR: "redis:6379"
+      TASKS_REDIS_PASSWORD: ""
+      TASKS_SERVER_HTTP_ADDRESS: "0.0.0.0:8080"
+    ports:
+      - "8080:8080"
+      - "6060:6060"
+    networks:
+      - app_network
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - app_network
+
+
+volumes:
+  postgres_data:
+
+networks:
+  app_network:

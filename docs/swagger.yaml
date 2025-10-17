@@ -1,0 +1,188 @@
+basePath: /api/v1
+definitions:
+  dto.CreateTaskReq:
+    properties:
+      description:
+        type: string
+      status:
+        description: e.g., pending, done
+        type: string
+      title:
+        type: string
+    type: object
+  dto.UpdateTaskReq:
+    properties:
+      description:
+        type: string
+      status:
+        description: e.g., pending, done
+        type: string
+      title:
+        type: string
+    type: object
+  http.ErrorDetail:
+    properties:
+      msg:
+        type: string
+    type: object
+  http.ResponseFailure:
+    properties:
+      error:
+        $ref: '#/definitions/http.ErrorDetail'
+      status:
+        type: integer
+    type: object
+  http.ResponseSuccess:
+    properties:
+      meta_data: {}
+      result: {}
+      status:
+        type: integer
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: This is a simple task management API.
+  title: Tasks API
+  version: "1.0"
+paths:
+  /tasks:
+    get:
+      consumes:
+      - application/json
+      description: List all tasks in the system
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/http.ResponseSuccess'
+        "400":
+          description: failed to fetch tasks
+          schema:
+            $ref: '#/definitions/http.ResponseFailure'
+        "500":
+          description: failed to fetch tasks
+          schema:
+            $ref: '#/definitions/http.ResponseFailure'
+      summary: Get all tasks
+      tags:
+      - tasks
+    post:
+      consumes:
+      - application/json
+      description: Create a new task with the provided JSON body
+      parameters:
+      - description: Task to create
+        in: body
+        name: task
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateTaskReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/http.ResponseSuccess'
+        "400":
+          description: Invalid input
+          schema:
+            $ref: '#/definitions/http.ResponseFailure'
+        "500":
+          description: Failed to create task
+          schema:
+            $ref: '#/definitions/http.ResponseFailure'
+      summary: Create a new task
+      tags:
+      - tasks
+  /tasks/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a task by its ID
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Task deleted
+          schema:
+            $ref: '#/definitions/http.ResponseSuccess'
+        "500":
+          description: Failed to delete task
+          schema:
+            $ref: '#/definitions/http.ResponseFailure'
+      summary: Delete a task
+      tags:
+      - tasks
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a single task by its ID
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.ResponseSuccess'
+        "404":
+          description: Task not found
+          schema:
+            $ref: '#/definitions/http.ResponseFailure'
+      summary: Get a task by ID
+      tags:
+      - tasks
+    put:
+      consumes:
+      - application/json
+      description: Update task details by ID
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated task data
+        in: body
+        name: task
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateTaskReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.ResponseSuccess'
+        "400":
+          description: Invalid input
+          schema:
+            $ref: '#/definitions/http.ResponseFailure'
+        "404":
+          description: Task not found
+          schema:
+            $ref: '#/definitions/http.ResponseFailure'
+        "500":
+          description: Failed to update task
+          schema:
+            $ref: '#/definitions/http.ResponseFailure'
+      summary: Update a task
+      tags:
+      - tasks
+swagger: "2.0"

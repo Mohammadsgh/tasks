@@ -1,0 +1,7 @@
+.env
+.idea/
+/api/
+vendor
+Makefile
+tmp
+.air.toml
